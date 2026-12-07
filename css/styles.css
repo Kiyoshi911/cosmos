@@ -1,0 +1,850 @@
+/* ==========================================================================
+   styles.css — Diseño Mobile-First responsivo de COSMOS Web
+                Primero optimizado para celulares/tablets, luego escritorio
+   ========================================================================== */
+
+:root {
+  --bg-space: #050814;
+  --cyan: #00e5ff;
+  --cyan-soft: rgba(0, 229, 255, 0.22);
+  --panel-bg: rgba(8, 13, 27, 0.90);
+  --panel-border: rgba(0, 229, 255, 0.42);
+  --text: #f2f6fc;
+  --text-dim: #a9c6e2;
+  --amber: #ffb830;
+  --coral: #e8445a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-space);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+#cosmos-gl, #cosmos-2d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#cosmos-2d {
+  pointer-events: none;
+  z-index: 2;
+}
+
+.oculto {
+  display: none !important;
+}
+
+.mono {
+  font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace;
+}
+
+.glass-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+#hud-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  padding: env(safe-area-inset-top, 8px) 8px env(safe-area-inset-bottom, 8px) 8px;
+}
+
+#hud-root > * {
+  pointer-events: auto;
+}
+
+/* ---------- Barra superior (Mobile-First) ---------- */
+#top-bar {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 8px;
+  right: 8px;
+  max-width: calc(100vw - 16px);
+  min-height: 44px;
+  padding: 6px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.brand-bar {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--cyan);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+}
+
+.subtitle {
+  display: none;
+  font-size: 0.68rem;
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+}
+
+.sim-badge {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-family: "Consolas", ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: skewX(-10deg);
+  border: 1px solid var(--cyan);
+  background: rgba(0, 229, 255, 0.14);
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+
+.sim-badge span {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+
+.sim-badge.pausada {
+  border-color: #ffb941;
+  background: rgba(255, 175, 50, 0.18);
+  color: #ffc85f;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.telemetry {
+  font-size: 0.66rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill-unlock {
+  border: 1px solid #ffd86b;
+  background: linear-gradient(135deg, #e86b15, #f5a623);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.7rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  animation: pulseGlow 1.5s infinite alternate;
+}
+
+/* ---------- Selector rápido horizontal (deslizable en móviles) ---------- */
+#selector-bar {
+  position: fixed;
+  top: calc(max(8px, env(safe-area-inset-top)) + 68px);
+  left: 8px;
+  right: 8px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  z-index: 18;
+  transition: opacity 0.25s ease, left 0.25s ease, transform 0.25s ease;
+}
+
+.selector-list {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.selector-list::-webkit-scrollbar { display: none; }
+
+.sel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.sel-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--panel-border);
+}
+.sel-chip.activo {
+  background: rgba(0, 229, 255, 0.20);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- Botones HUD reutilizables ---------- */
+.hud-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(0, 229, 255, 0.72);
+}
+.hud-btn.activo {
+  background: rgba(0, 229, 255, 0.18);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.btn-mute-ctl.muteado {
+  background: rgba(235, 85, 85, 0.24);
+  border-color: rgba(255, 120, 120, 0.9);
+  color: #ffb8b8;
+}
+
+/* ---------- Consola inferior (Mobile-First: scrollable) ---------- */
+#bottom-dock {
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 8px;
+  right: 8px;
+  padding: 7px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  z-index: 20;
+}
+#bottom-dock::-webkit-scrollbar { display: none; }
+
+/* ---------- Barra de transición inicial Vía Láctea ---------- */
+#intro-bar {
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 8px;
+  right: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 21;
+}
+
+.intro-stage {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.intro-subrow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.intro-sub {
+  font-size: 0.72rem;
+  color: var(--cyan);
+}
+
+.intro-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.intro-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--cyan);
+  border-radius: 4px;
+}
+
+.intro-actions {
+  display: flex;
+  gap: 8px;
+}
+.intro-actions .hud-btn {
+  flex: 1;
+}
+
+/* ---------- Dossier planetario (Mobile: bottom sheet) ---------- */
+#planet-panel {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 60px);
+  max-height: 50dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 12px 14px;
+  z-index: 19;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 229, 255, 0.45) transparent;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+#planet-panel::-webkit-scrollbar { width: 5px; }
+#planet-panel::-webkit-scrollbar-track { background: transparent; }
+#planet-panel::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.45); border-radius: 4px; }
+
+.panel-accent-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--cyan);
+  border-radius: 10px 10px 0 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.astro-dot-lg {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+#p-name {
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+.p-sub {
+  font-size: 0.85rem;
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.tex-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  background: rgba(0, 229, 255, 0.14);
+  white-space: nowrap;
+}
+
+.panel-divider {
+  height: 1px;
+  background: rgba(0, 229, 255, 0.35);
+  margin: 10px 0;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: 7px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.m-val {
+  font-size: 0.92rem;
+}
+
+.phys-rows {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.phys-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+.phys-row span { color: var(--text-dim); }
+
+.atm-box {
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 7px;
+  padding: 7px 9px;
+}
+.atm-val {
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.bars-box {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+.bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--cyan);
+}
+
+.desc-box {
+  margin-top: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.84rem;
+  line-height: 1.38;
+}
+.dato-clave {
+  margin-top: 6px;
+  color: var(--cyan);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Botón llamativo infantil */
+.btn-video-llamativo {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid #ffe87d;
+  background: linear-gradient(135deg, #ee6c16, #f8a220);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 165, 30, 0.45);
+  animation: pulseGlow 1.3s infinite alternate;
+}
+.btn-video-llamativo:hover {
+  filter: brightness(1.1);
+}
+.play-medallion {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  color: #e1560e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  padding-left: 2px;
+  flex-shrink: 0;
+}
+.sparkle {
+  color: #fffab9;
+  font-size: 1.15rem;
+}
+
+@keyframes pulseGlow {
+  from { box-shadow: 0 0 10px rgba(255, 165, 30, 0.45); }
+  to   { box-shadow: 0 0 22px rgba(0, 229, 255, 0.7); }
+}
+
+.panel-actions {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pill-show-hud {
+  position: fixed;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 30;
+}
+
+/* Pad táctil de vuelo 3D */
+#touch-fly-pad {
+  position: fixed;
+  left: 8px;
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 64px);
+  padding: 8px;
+  z-index: 21;
+}
+.fly-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.fly-btn {
+  min-width: 58px;
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--panel-border);
+  background: rgba(0, 229, 255, 0.12);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.fly-btn:active {
+  background: rgba(0, 229, 255, 0.35);
+}
+
+/* ---------- Modal Reproductor de Video Infantil ---------- */
+.video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(3, 6, 18, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.video-card {
+  width: 100%;
+  max-width: 960px;
+  max-height: 94dvh;
+  background: rgba(10, 16, 34, 0.98);
+  border: 2px solid rgba(0, 229, 255, 0.72);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  box-shadow: 0 0 32px rgba(0, 229, 255, 0.25);
+}
+
+.video-card.maximizado {
+  max-width: 98vw;
+  width: 98vw;
+  height: 95dvh;
+}
+
+.video-top-strip {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ffc341 0%, #00e5ff 100%);
+}
+
+.video-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.video-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.video-title-wrap h3 { font-size: 1.05rem; }
+.video-sub { font-size: 0.78rem; color: #ffd25f; font-weight: 600; }
+
+.video-stage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 190px;
+  max-height: 55dvh;
+  background: #040710;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-card.maximizado .video-stage {
+  max-height: none;
+}
+
+#cosmos-video, #video-visualizer {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.video-pause-badge {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(8, 14, 30, 0.78);
+  border: 2.5px solid #ffc846;
+  color: #ffd255;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  pointer-events: none;
+}
+
+.video-timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.video-progress {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+}
+.video-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 6px;
+  background: var(--cyan);
+}
+.video-progress-knob {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffd24b;
+  border: 2px solid #fff;
+  box-shadow: 0 0 8px rgba(255, 205, 65, 0.8);
+}
+
+.video-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.vid-btn {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vid-btn-cyan   { background: rgba(20, 75, 115, 0.86); border: 1.5px solid var(--cyan); }
+.vid-btn-gold   { background: rgba(235, 145, 20, 0.92); border: 1.5px solid #ffe16e; }
+.vid-btn-violet { background: rgba(48, 52, 118, 0.88); border: 1.5px solid #91c3ff; }
+.vid-btn-close  { background: rgba(195, 48, 68, 0.88); border: 1.5px solid #ff8291; }
+
+/* ==========================================================================
+   TABLET (>= 640px)
+   ========================================================================== */
+@media (min-width: 640px) {
+  #top-bar { flex-wrap: nowrap; left: 16px; right: 16px; top: 12px; max-width: none; padding: 8px 16px; min-height: 52px; }
+  .top-right { flex: 0 1 auto; }
+  .brand-bar { height: 28px; }
+  .brand-text h1 { font-size: 1.35rem; }
+  .subtitle { display: block; }
+  .sim-badge { font-size: 0.78rem; padding: 5px 14px; }
+  .telemetry { font-size: 0.78rem; }
+
+  #selector-bar {
+    top: 72px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 32px);
+  }
+
+  #planet-panel {
+    left: auto;
+    right: 16px;
+    top: 134px;
+    bottom: 84px;
+    width: 390px;
+    max-height: none;
+    padding: 18px;
+  }
+
+  #bottom-dock {
+    left: 50%;
+    right: auto;
+    bottom: 14px;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 32px);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  #intro-bar {
+    left: 50%;
+    right: auto;
+    bottom: 16px;
+    width: min(920px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    gap: 16px;
+  }
+  .intro-info { flex: 1; }
+  .intro-subrow { flex-direction: row; align-items: center; gap: 14px; }
+  .intro-sub { white-space: nowrap; }
+  .intro-actions .hud-btn { flex: initial; }
+
+  .video-card { padding: 18px; }
+  .video-stage { min-height: 300px; }
+}
+
+/* ==========================================================================
+   ESCRITORIO (>= 1024px) — Fidelidad completa a COSMOS en Processing
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .mobile-only { display: none !important; }
+
+  .selector-list { gap: 5px; }
+  .sel-chip { padding: 5px 8px; font-size: 0.78rem; gap: 5px; }
+
+  #planet-panel {
+    top: 124px;
+    bottom: 84px;
+    width: clamp(460px, 37vw, 575px);
+    padding: 14px 20px;
+  }
+  #p-name { font-size: 1.62rem; }
+  .panel-divider { margin: 7px 0; }
+  .metrics-grid { gap: 6px; }
+  .metric-card { padding: 5px 9px; }
+  .m-val { font-size: 0.98rem; }
+  .phys-rows { margin-top: 7px; gap: 3px; }
+  .phys-row { font-size: 0.80rem; }
+  .atm-box { margin-top: 6px; padding: 5px 9px; }
+  .atm-val { font-size: 0.80rem; }
+  .bars-box { margin-top: 7px; gap: 5px; }
+  .desc-box { margin-top: 7px; padding: 7px 10px; font-size: 0.80rem; line-height: 1.3; }
+  .dato-clave { margin-top: 4px; font-size: 0.77rem; }
+  .btn-video-llamativo { margin-top: 8px; min-height: 40px; padding: 6px 12px; font-size: 0.84rem; }
+  .panel-actions { margin-top: 7px; }
+  .panel-actions .hud-btn { min-height: 34px; padding: 4px 10px; font-size: 0.8rem; }
+
+  #selector-bar.panel-open {
+    left: 16px;
+    transform: none;
+    max-width: calc(100vw - clamp(460px, 37vw, 575px) - 42px);
+  }
+
+  @media (min-height: 860px) {
+    #planet-panel { padding: 20px 24px; }
+    #p-name { font-size: 1.9rem; }
+    .metric-card { padding: 8px 10px; }
+    .btn-video-llamativo { min-height: 48px; }
+  }
+
+  @media (min-width: 1580px) {
+    #planet-panel { top: 72px; }
+  }
+}

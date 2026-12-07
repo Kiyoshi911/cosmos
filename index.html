@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>COSMOS — Explorador del Sistema Solar Interactivo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Escena 3D WebGL y capa ortográfica 2D (retículas, etiquetas y Brazo de Orión) -->
+  <canvas id="cosmos-gl"></canvas>
+  <canvas id="cosmos-2d"></canvas>
+
+  <!-- Capa HUD responsiva (Mobile-First) -->
+  <div id="hud-root">
+    <!-- Barra superior de observatorio -->
+    <header id="top-bar" class="glass-panel">
+      <div class="brand">
+        <span class="brand-bar"></span>
+        <div class="brand-text">
+          <h1>COSMOS</h1>
+          <p class="subtitle">INTERACTIVE SOLAR SYSTEM EXPLORER</p>
+        </div>
+      </div>
+
+      <div id="sim-badge" class="sim-badge activo">
+        <span id="sim-badge-text">SIMULACIÓN ACTIVA</span>
+      </div>
+
+      <div class="top-right">
+        <button id="btn-audio-unlock" class="pill-unlock oculto" type="button">▶ Activar Audio</button>
+        <span id="telemetry-text" class="mono telemetry">VEL: 1.00x | FPS: 60</span>
+      </div>
+    </header>
+
+    <!-- Selector rápido de los 10 astros principales -->
+    <nav id="selector-bar" class="glass-panel oculto-en-intro" aria-label="Selector de astros">
+      <div id="selector-list" class="selector-list"></div>
+    </nav>
+
+    <!-- Dossier científico lateral / hoja inferior en móviles -->
+    <aside id="planet-panel" class="glass-panel oculto" aria-label="Información del planeta">
+      <div class="panel-accent-top"></div>
+
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span id="p-dot" class="astro-dot-lg"></span>
+          <div>
+            <h2 id="p-name">Planeta</h2>
+            <p id="p-sub" class="p-sub">Subtítulo</p>
+          </div>
+        </div>
+        <span id="p-tex-badge" class="tex-badge">TEXTURA 2K ACTIVA</span>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="m-label">DISTANCIA AL SOL</span>
+          <strong id="p-dist" class="m-val">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="m-label">DIÁMETRO ECUATORIAL</span>
+          <strong id="p-diam" class="m-val">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="m-label">PERIODO ORBITAL</span>
+          <strong id="p-orb" class="m-val">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="m-label">DURACIÓN DEL DÍA</span>
+          <strong id="p-dia" class="m-val">—</strong>
+        </div>
+      </div>
+
+      <div class="phys-rows">
+        <div class="phys-row"><span>Temperatura media</span><strong id="p-temp">—</strong></div>
+        <div class="phys-row"><span>Gravedad superficial</span><strong id="p-grav">—</strong></div>
+        <div class="phys-row"><span>Satélites naturales</span><strong id="p-sats">—</strong></div>
+      </div>
+
+      <div class="atm-box">
+        <span class="m-label">ATMÓSFERA / COMPOSICIÓN</span>
+        <div id="p-atm" class="atm-val">—</div>
+      </div>
+
+      <div class="bars-box">
+        <div class="bar-item">
+          <div class="bar-head"><span>Tamaño relativo</span><span id="p-tam-txt">—</span></div>
+          <div class="bar-track"><div id="p-tam-fill" class="bar-fill"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span>Dinámica orbital</span><span id="p-vel-txt">—</span></div>
+          <div class="bar-track"><div id="p-vel-fill" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="desc-box">
+        <p id="p-desc">—</p>
+        <p id="p-dato" class="dato-clave"></p>
+      </div>
+
+      <button id="btn-play-video" class="btn-video-llamativo" type="button">
+        <span class="play-medallion">▶</span>
+        <span id="btn-play-video-txt">REPRODUCIR VIDEO</span>
+        <span class="sparkle">✦</span>
+      </button>
+
+      <div class="panel-actions">
+        <button id="btn-enfocar" class="hud-btn" type="button">Enfocar Cámara (F)</button>
+        <button id="btn-cerrar-ficha" class="hud-btn" type="button">Cerrar Ficha (0)</button>
+      </div>
+    </aside>
+
+    <!-- Panel de vuelo libre táctil opcional para celulares/tablets -->
+    <div id="touch-fly-pad" class="glass-panel oculto" aria-label="Control táctil de cámara en 3 ejes">
+      <div class="fly-pad-grid">
+        <button class="fly-btn" data-axis="fw" title="Avanzar (W)">W ▲</button>
+        <button class="fly-btn" data-axis="up" title="Subir (↑)">↑ Y+</button>
+        <button class="fly-btn" data-axis="lt" title="Izquierda (←)">← X-</button>
+        <button class="fly-btn" data-axis="rt" title="Derecha (→)">→ X+</button>
+        <button class="fly-btn" data-axis="bw" title="Retroceder (S)">S ▼</button>
+        <button class="fly-btn" data-axis="dn" title="Bajar (↓)">↓ Y-</button>
+      </div>
+    </div>
+
+    <!-- Barra de transición inicial de 20 s Vía Láctea -> Sistema Solar -->
+    <section id="intro-bar" class="glass-panel" aria-label="Progreso de transición galáctica">
+      <div class="intro-info">
+        <div id="intro-stage" class="intro-stage">VÍA LÁCTEA (~105,700 años luz de diámetro)</div>
+        <div class="intro-subrow">
+          <span id="intro-sub" class="mono intro-sub">TRANSICIÓN GALÁCTICA · 20 s</span>
+          <div class="intro-track"><div id="intro-fill" class="intro-fill"></div></div>
+        </div>
+      </div>
+      <div class="intro-actions">
+        <button id="btn-mute-intro" class="hud-btn btn-mute-ctl" type="button">Mutear Audio</button>
+        <button id="btn-saltar-intro" class="hud-btn" type="button">Saltar Intro</button>
+      </div>
+    </section>
+
+    <!-- Consola inferior principal (sin botón Espejo 3D y con Mutear Audio) -->
+    <footer id="bottom-dock" class="glass-panel oculto-en-intro">
+      <button id="dock-pause" class="hud-btn" type="button">Pausar</button>
+      <button id="dock-reset" class="hud-btn" type="button">Reiniciar</button>
+      <button id="dock-vel-down" class="hud-btn" type="button">Vel -</button>
+      <button id="dock-vel-up" class="hud-btn" type="button">Vel +</button>
+      <button id="dock-orbits" class="hud-btn activo" type="button">Órbitas</button>
+      <button id="dock-particles" class="hud-btn activo" type="button">Partículas</button>
+      <button id="dock-mute" class="hud-btn btn-mute-ctl" type="button">Mutear Audio</button>
+      <button id="dock-fly" class="hud-btn mobile-only" type="button">Vuelo 3D</button>
+      <button id="dock-hide-hud" class="hud-btn" type="button">Ocultar HUD</button>
+    </footer>
+  </div>
+
+  <!-- Píldora flotante para restaurar HUD cuando está oculto -->
+  <button id="btn-show-hud" class="hud-btn pill-show-hud oculto" type="button">Mostrar HUD (H)</button>
+
+  <!-- Modal reproductor de video infantil -->
+  <div id="video-modal" class="video-modal oculto" role="dialog" aria-modal="true" aria-hidden="true">
+    <div id="video-card" class="video-card">
+      <div class="video-top-strip"></div>
+      <header class="video-header">
+        <div class="video-title-wrap">
+          <span id="video-astro-dot" class="astro-dot-lg"></span>
+          <div>
+            <h3 id="video-title">Video Educativo</h3>
+            <p id="video-subtitle" class="video-sub">Cine Espacial Interactivo</p>
+          </div>
+        </div>
+        <button id="vid-close-top" class="vid-btn vid-btn-close" type="button">✕ Cerrar</button>
+      </header>
+
+      <div class="video-stage">
+        <video id="cosmos-video" playsinline preload="metadata"></video>
+        <canvas id="video-visualizer" class="oculto"></canvas>
+        <div id="video-pause-badge" class="video-pause-badge oculto">▶</div>
+      </div>
+
+      <div class="video-timeline-row">
+        <span id="video-time-curr" class="mono">00:00</span>
+        <div id="video-progress" class="video-progress">
+          <div id="video-progress-fill" class="video-progress-fill"></div>
+          <div id="video-progress-knob" class="video-progress-knob"></div>
+        </div>
+        <span id="video-time-dur" class="mono">00:00</span>
+      </div>
+
+      <footer class="video-controls">
+        <button id="vid-rewind" class="vid-btn vid-btn-cyan" type="button"><span class="vid-ico">◄◄</span> -5 seg</button>
+        <button id="vid-play" class="vid-btn vid-btn-gold" type="button"><span class="vid-ico">❚❚</span> <span id="vid-play-text">Pausar</span></button>
+        <button id="vid-forward" class="vid-btn vid-btn-cyan" type="button"><span class="vid-ico">►►</span> +5 seg</button>
+        <button id="vid-max" class="vid-btn vid-btn-violet" type="button"><span class="vid-ico">⛶</span> <span id="vid-max-text">Maximizar</span></button>
+        <button id="vid-close-bottom" class="vid-btn vid-btn-close" type="button"><span class="vid-ico">✕</span> Cerrar</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Scripts clásicos (sin ES modules para funcionar directo al abrir index.html vía file://) -->
+  <script src="js/texturas.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/math3d.js"></script>
+  <script src="js/webglEngine.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/audioManager.js"></script>
+  <script src="js/videoPlayer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
